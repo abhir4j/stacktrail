@@ -148,13 +148,15 @@ function resourceButton(key){
 function task(i){
  const [ic,title,sub,detail,test,key,m]=tasks()[i],done=bits(today)&(1<<i)
  const week=Math.floor(rotation()/7)
+ const pair=i===2?['Reveal a worked answer',networkAnswers[rotation()]]:recall[i]
  const active=timer?.i===i
  const extra=i===4?action('nav:journal','Write in journal '+icon('edit',15),'textlink'):i===1?action('nav:project','Open projects '+icon('next',15),'textlink'):''
  openDialog(title,`<div class="row">${tile(ic,i)}<div><strong>${sub}</strong><small>${duration(m)} · ${track()[0]}</small></div></div>
  <p>${detail}</p>${(i===0||i===3)&&week?`<p><strong>Week ${week+1} · ${weeks[week][0]}.</strong> ${weeks[week][1]}</p>`:''}<div class="tip"><strong>Check your work</strong><p>${test}</p></div>${extra}
- <details class="recall"><summary>${recall[i][0]}</summary><p>${recall[i][1]}</p></details>
+ <details class="recall"><summary>${pair[0]}</summary><p>${pair[1]}</p></details>
  ${resourceButton(key)}
  <div class="row timer"><span id="clock" data-index="${i}">${pad(m)}:00</span>${action('timer:'+i,active&&timer.end?icon('pause',16)+'Pause':icon('play',15)+(active&&timer.left?'Resume':'Start timer'),'btn compact')}${ib('reset:'+i,'reset','Reset timer')}</div>
+ ${active&&!timer.end&&!timer.left?'<small>Time’s up. Review your work before marking it complete.</small>':''}
  <div class="actions end">${action('toggle:'+i,done?'Mark incomplete':icon('check',17)+'Mark complete','btn primary')}</div>`)
  tick()
 }
@@ -162,7 +164,11 @@ function tick(){
  if(!timer||!$('mini')){$('mini')&&($('mini').innerHTML='');return}
  const s=timer.end?Math.max(0,Math.ceil((timer.end-Date.now())/1000)):timer.left
  const value=pad(Math.floor(s/60))+':'+pad(s%60)
- if(timer.end&&!s){timer.end=null;timer.left=0;toast('Time’s up. Review your work before marking it complete.');if($('modal').open&&$('clock'))task(timer.i)}
+ if(timer.end&&!s){
+  timer.end=null;timer.left=0
+  if($('modal').open&&$('clock')?.dataset.index===String(timer.i))task(timer.i)
+  else toast('Time’s up. Review your work before marking it complete.')
+ }
  if($('clock')?.dataset.index===String(timer.i))$('clock').textContent=value
  if($('mini').textContent!==value)$('mini').innerHTML=action('task:'+timer.i,value,'mini','Open focus timer')
 }

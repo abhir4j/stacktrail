@@ -4,7 +4,7 @@
 
 <h1 align="center">Stacktrail</h1>
 <p align="center">Pick an engineering path. Practice every day. Ship six projects.</p>
-<p align="center"><a href="./ROADMAP.md"><b>Read the roadmap</b></a> &nbsp;·&nbsp; <a href="#run-locally">Run locally</a> &nbsp;·&nbsp; <a href="https://github.com/abhir4j/stacktrail/archive/refs/heads/main.zip">Download ZIP</a></p>
+<p align="center"><a href="https://stacktrail.vercel.app"><b>Launch Stacktrail ↗</b></a> &nbsp;·&nbsp; <a href="./ROADMAP.md"><b>Read the roadmap</b></a> &nbsp;·&nbsp; <a href="#run-locally">Run locally</a> &nbsp;·&nbsp; <a href="https://github.com/abhir4j/stacktrail/archive/refs/heads/main.zip">Download ZIP</a></p>
 
 ## Your first session
 
@@ -37,7 +37,7 @@ Each project has a brief and four milestones. Publish your own work on GitHub, t
 | Read and reflect | 15 min | 5 min |
 | **Total** | **4 hours** | **1 hour** |
 
-The six-week cycle starts on your first visit. The core coding and design drills repeat weekly with a different constraint, from failure handling to observability. Networking rotates through 42 topics. The build session uses the first project without a saved repository link.
+The six-week cycle starts on your first visit. The core coding and design drills repeat weekly with a different constraint, from failure handling to observability. Networking rotates through 42 topics with worked answers. The build session uses the first project without a saved repository link.
 
 **Ctrl K** or **⌘ K** opens search. Find skills, projects, games and 25 reading resources from the same place.
 

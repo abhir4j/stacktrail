@@ -214,6 +214,54 @@ Write a five-line handoff for another engineer. Include the trade-off, a rejecte
 - [ ] Day 41 · **Regional failover.** Move a fictional app from an unavailable region to a second region. Identify which writes may be missing and how to detect it. [Reading](https://sre.google/sre-book/table-of-contents/)
 - [ ] Day 42 · **End-to-end request tracing.** Trace a page load through DNS, transport, a CDN, a service and a database. Name the measurement you would check at each stage. [Reading](https://sre.google/sre-book/table-of-contents/)
 
+<details>
+<summary>Reveal worked answers for days 1–42</summary>
+
+1. A resolver can reuse a cached answer until its time to live expires. A browser or operating system may also cache the address. Different clients can therefore reach different servers during a change.
+2. DNS can provide an IP address. A port identifies a service at that address. For example, http://localhost:3000 and http://localhost:8000 point to different listening ports on your machine.
+3. TCP delivers an ordered byte stream and retransmits lost data. UDP sends independent datagrams without that guarantee. A file needs every byte, while a live call may be better off skipping a late frame.
+4. A successful read can return 200. A missing record can return 404 and an unexpected server failure 500. Repeating the same 404 usually wastes work. Retry temporary failures only with limits and attention to duplicate effects.
+5. A fresh cached response may avoid the network. A stale response can be checked using If-None-Match with its ETag. A 304 carries no response body and tells the browser to reuse the stored representation.
+6. Round robin gives three healthy workers 4, 3 and 3 requests. After a failed health check, routing ten new requests between the two healthy workers gives 5 each. They need spare capacity.
+7. A cache hit can be served at a nearby edge. A miss reaches the origin and may populate the cache. A cached copy can be older than the origin until expiration or explicit invalidation.
+8. A typical IPv4 DHCP lease supplies an address, subnet mask, default gateway and DNS settings. A different device address may be assigned after a lease has expired.
+9. For a local destination, ARP maps the next IPv4 address to a link-layer address such as an Ethernet MAC. A remote destination normally requires the MAC address of the gateway.
+10. The ranges are 192.0.2.0–192.0.2.127 and 192.0.2.128–192.0.2.255. A /25 leaves seven address bits, or 128 addresses per range. The address ending in 130 is in the second subnet.
+11. A directly connected neighbor is its own next hop. For a destination without a more specific route, the host sends a frame to the default gateway. The destination IP still identifies the remote host.
+12. A common home router maps different internal connections to different public source ports. The reverse mapping lets the router deliver each reply to the right device and port.
+13. 2001:0db8:0000:0000:0000:0000:0000:0001 compresses to 2001:db8::1. Brackets separate an IPv6 literal from the port in a URL, as in http://[2001:db8::1]:8080.
+14. Add processing, transmission, queueing and propagation delays for every hop. Three hops costing 4, 7 and 9 ms give 20 ms one way. The round trip would be 40 ms if the return path cost the same.
+15. A points to an IPv4 address and AAAA to an IPv6 address. CNAME gives an alias for another name. MX identifies mail servers for a domain and includes a preference.
+16. The client sends SYN. The server replies with SYN-ACK carrying its own initial sequence number. The client learns it there and acknowledges it in the final ACK.
+17. The certificate must cover the requested hostname and chain to a trusted authority within the allowed validity period. An expired certificate fails the normal validity check even if the name matches.
+18. Accept lists media types the client is willing to receive. Content-Type describes the representation actually carried by the message, such as application/json.
+19. A server can send Set-Cookie in its response. The browser stores the value and sends it with eligible future requests. A session cookie may contain only an identifier for state held by the server.
+20. An origin combines scheme, host and effective port. Changing only the path keeps the same origin. A change from http to https changes it.
+21. The browser uses OPTIONS to ask whether the origin, requested method and requested headers are allowed. The server’s Access-Control-Allow-* response headers guide whether the browser continues.
+22. An idempotent operation has the same intended effect when repeated. A second DELETE can return 404 while the record remains absent. Repeating a create request could make two records unless the service deduplicates it.
+23. The Location header supplies the destination. A 301 or 308 indicates a permanent move, while 302 or 307 is temporary. A 307 or 308 preserves the request method.
+24. Content-Type describes the format, such as text/html. Content-Encoding describes a transformation, such as gzip. The browser decodes the transferred bytes before parsing the HTML.
+25. Three new connections require three setups. Reusing a single connection saves two setups and potentially two TLS handshakes as well.
+26. HTTP/2 labels frames with stream identifiers so responses can interleave. A small response can finish ahead of an earlier large one. Loss on the underlying TCP connection can still delay every stream.
+27. QUIC delivers stream data independently. A missing packet on one stream need not prevent delivery of available data on another. Shared congestion limits can still affect both.
+28. A WebSocket allows messages in both directions. An application can store a message ID and resume from the last acknowledged ID after reconnecting. Deduplication prevents replays from appearing twice.
+29. Server-sent events carry updates from server to client. A client may reconnect using the last event ID. Submitting a new score still requires a separate outgoing request.
+30. At one poll per second, 100 clients generate 6,000 requests per minute. At one per minute, they generate 100. In the latter case a change can wait nearly a minute before the next poll.
+31. The client connects to the proxy, which chooses an upstream instance and forwards the request. The client receives the response through the same public endpoint even if a different instance handles the next request.
+32. One possible budget is 200, 300 and 300 ms for the three calls, leaving 100 ms for the response. Pass the remaining deadline to downstream work so retries cannot consume a new full budget.
+33. If all clients retry at the same instant, they can overwhelm a recovering service. Increase the intervals, add a small random delay and stop after a bounded number of retries.
+34. With a full bucket and one token per request, ten simultaneous requests can proceed. Five must wait or be rejected. At two tokens per second, one more token appears after half a second.
+35. A process might respond to a liveness probe while it loads data. A readiness probe keeps it out of normal traffic until it can handle real requests.
+36. Using decimal units, 50 MB is 400 megabits. At 10 megabits per second the ideal transfer time is 40 seconds. Headers, contention and retransmissions can add time.
+37. The backlog grows by two requests each second. After 60 seconds, 120 requests are waiting if there are no drops, cancellations or spare workers.
+38. With five connections, at most five independent single-connection queries run at once. The other requests wait for a free connection. Measure pool wait time separately from query execution.
+39. An explicit purge can update caches quickly but needs reliable delivery to every region. Expiration is simpler and allows old copies to live until their freshness period ends.
+40. A worker can resolve a stable service name to a changing address. A stale cached record may point to a retired instance until the worker refreshes it.
+41. An asynchronously replicated secondary may lack the newest acknowledged writes. Compare replication offsets and reconcile recent operation IDs before declaring the recovery complete.
+42. Check lookup time for DNS, connection time for transport, hit status at the edge, request duration in the service and wait or query time in the database. Use a request ID to connect the observations.
+
+</details>
+
 ## Before calling a project done
 
 - [ ] A first-time visitor can see an example in the README.
